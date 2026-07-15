@@ -37,6 +37,7 @@
     },
     "autoload-dev": {
         "psr-4": {
+            "Pagerlite\\Laravel\\Database\\Factories\\": "database/factories/",
             "Tests\\": "tests/"
         }
     },
