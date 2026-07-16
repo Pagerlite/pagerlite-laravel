@@ -37,5 +37,10 @@ final class NotifyOnCall implements ShouldQueue
             'type' => IncidentEventType::Notified,
             'member_id' => $member->id,
         ]);
+
+        $timeout = config('pagerlite.escalation.timeout');
+
+        EscalateIncident::dispatch($this->incident, 1)
+            ->delay(is_int($timeout) ? $timeout : 300);
     }
 }

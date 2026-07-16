@@ -68,6 +68,9 @@ it('rejects every request when no token is configured', function (): void {
     $this->postJson('/pagerlite/api/events', ['title' => 'Server down'], [
         'Authorization' => 'Bearer secret-token',
     ])->assertUnauthorized();
+
+    $this->postJson('/pagerlite/api/events', ['title' => 'Server down'])
+        ->assertUnauthorized();
 });
 
 it('validates the event payload', function (): void {
