@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Pagerlite\Laravel;
 
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Pagerlite\Laravel\Http\Middleware\Authorize;
+use Pagerlite\Laravel\Http\Middleware\HandleInertiaRequests;
 
 final class PagerLiteServiceProvider extends ServiceProvider
 {
@@ -16,14 +19,23 @@ final class PagerLiteServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
-        $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
-        $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'pagerlite');
+        $this->registerRoutes();
 
         if ($this->app->runningInConsole()) {
             $this->publishes([
                 __DIR__.'/../config/pagerlite.php' => config_path('pagerlite.php'),
             ], 'pagerlite-config');
         }
+    }
+
+    private function registerRoutes(): void
+    {
+        Route::group(['prefix' => config('pagerlite.path'), 'as' => 'pagerlite.'], function (): void {
+            Route::group(['middleware' => ['web', Authorize::class, HandleInertiaRequests::class]], function (): void {
+                $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+            });
+            $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
+        });
     }
 }

@@ -8,7 +8,8 @@ use Pagerlite\Laravel\PagerLiteServiceProvider;
 
 it('merges the package configuration', function (): void {
     expect(config('pagerlite.path'))->toBe('pagerlite')
-        ->and(config('pagerlite.escalation.timeout'))->toBe(300);
+        ->and(config('pagerlite.escalation.timeout'))->toBe(300)
+        ->and(config('pagerlite.rotation.timezone'))->toBe('UTC');
 });
 
 it('registers the views namespace', function (): void {

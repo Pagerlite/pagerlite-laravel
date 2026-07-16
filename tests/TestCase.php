@@ -6,7 +6,9 @@ namespace Tests;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Foundation\Application;
+use Inertia\ServiceProvider as InertiaServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
+use Pagerlite\Laravel\PagerLite;
 use Pagerlite\Laravel\PagerLiteServiceProvider;
 
 abstract class TestCase extends Orchestra
@@ -14,6 +16,8 @@ abstract class TestCase extends Orchestra
     protected function setUp(): void
     {
         parent::setUp();
+
+        PagerLite::auth(null);
 
         Factory::guessFactoryNamesUsing(function (string $modelName): string {
             return sprintf('Pagerlite\\Laravel\\Database\\Factories\\%sFactory', class_basename($modelName));
@@ -27,6 +31,7 @@ abstract class TestCase extends Orchestra
     protected function getPackageProviders($app): array
     {
         return [
+            InertiaServiceProvider::class,
             PagerLiteServiceProvider::class,
         ];
     }
@@ -36,6 +41,6 @@ abstract class TestCase extends Orchestra
      */
     protected function defineEnvironment($app): void
     {
-        $app['config']->set('hashing.bcrypt.rounds', 4);
+        $app['config']->set('inertia.testing.page_paths', [__DIR__.'/../resources/js/Pages']);
     }
 }

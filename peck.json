@@ -3,7 +3,8 @@
     "ignore": {
         "words": [
             "php",
-            "pagerlite"
+            "pagerlite",
+            "js"
         ]
     }
 }

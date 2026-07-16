@@ -2,5 +2,7 @@
 
 declare(strict_types=1);
 
-// PagerLite dashboard routes. Registered under the configured
-// "pagerlite.path" prefix as implementation phases land.
+use Illuminate\Support\Facades\Route;
+use Pagerlite\Laravel\Http\Controllers\DashboardController;
+
+Route::get('/', DashboardController::class)->name('dashboard');
