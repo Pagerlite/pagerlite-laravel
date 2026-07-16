@@ -27,7 +27,7 @@ return [
     |
     */
 
-    'user_model' => env('PAGERLITE_USER_MODEL', \App\Models\User::class),
+    'user_model' => env('PAGERLITE_USER_MODEL', App\Models\User::class),
 
     /*
     |--------------------------------------------------------------------------

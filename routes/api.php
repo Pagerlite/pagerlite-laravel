@@ -2,5 +2,11 @@
 
 declare(strict_types=1);
 
-// PagerLite event ingestion routes. Registered under the configured
-// "pagerlite.path" prefix as implementation phases land.
+use Illuminate\Support\Facades\Route;
+use Pagerlite\Laravel\Http\Controllers\Api\EventController;
+use Pagerlite\Laravel\Http\Middleware\ForceJson;
+use Pagerlite\Laravel\Http\Middleware\VerifyToken;
+
+Route::post('api/events/{token?}', EventController::class)
+    ->middleware([ForceJson::class, VerifyToken::class])
+    ->name('api.events.store');
