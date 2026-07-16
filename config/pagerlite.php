@@ -1,7 +1,6 @@
 <?php
 
 declare(strict_types=1);
-use App\Models\User;
 
 return [
 
@@ -28,7 +27,7 @@ return [
     |
     */
 
-    'user_model' => env('PAGERLITE_USER_MODEL', User::class),
+    'user_model' => env('PAGERLITE_USER_MODEL', \App\Models\User::class),
 
     /*
     |--------------------------------------------------------------------------
