@@ -14,9 +14,8 @@ return new class extends Migration
             $table->ulid('id')->primary();
             $table->string('name');
             $table->string('email')->unique();
-            $table->string('slack_webhook_url')->nullable();
-            $table->string('discord_webhook_url')->nullable();
-            $table->unsignedInteger('position');
+            $table->unsignedInteger('position')->nullable();
+            $table->softDeletes();
             $table->timestamps();
 
             $table->index('position');

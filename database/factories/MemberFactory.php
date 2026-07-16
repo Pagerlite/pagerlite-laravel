@@ -22,9 +22,7 @@ final class MemberFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'slack_webhook_url' => null,
-            'discord_webhook_url' => null,
-            'position' => 0,
+            'position' => null,
         ];
     }
 }

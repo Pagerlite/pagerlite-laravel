@@ -78,6 +78,28 @@ it('keeps paging the only member when the rotation has one member', function ():
         ->and($resolver->next()?->name)->toBe('Alice');
 });
 
+it('excludes unplaced members from the rotation', function (): void {
+    createRotation();
+
+    Member::factory()->create(['name' => 'Dave', 'position' => null]);
+
+    $resolver = new OnCallResolver;
+    $now = CarbonImmutable::parse('2026-08-04 08:00:00', 'UTC');
+
+    expect($resolver->current($now)?->name)->toBe('Alice')
+        ->and($resolver->next($now)?->name)->toBe('Bob');
+});
+
+it('excludes removed members from the rotation', function (): void {
+    createRotation();
+
+    Member::query()->where('name', 'Alice')->sole()->delete();
+
+    $member = new OnCallResolver()->current(CarbonImmutable::parse('2026-07-16 12:00:00', 'UTC'));
+
+    expect($member?->name)->toBe('Bob');
+});
+
 it('returns null when there are no members', function (): void {
     config()->set('pagerlite.rotation.starts_on', '2026-07-13');
 

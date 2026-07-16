@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Pagerlite\Laravel\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
 use Pagerlite\Laravel\Database\Factories\MemberFactory;
 
@@ -14,14 +16,13 @@ use Pagerlite\Laravel\Database\Factories\MemberFactory;
  * @property string $id
  * @property string $name
  * @property string $email
- * @property string|null $slack_webhook_url
- * @property string|null $discord_webhook_url
- * @property int $position
+ * @property int|null $position
+ * @property CarbonImmutable|null $deleted_at
  */
 final class Member extends Model
 {
     /** @use HasFactory<MemberFactory> */
-    use HasFactory, HasUlids, Notifiable;
+    use HasFactory, HasUlids, Notifiable, SoftDeletes;
 
     protected $table = 'pagerlite_members';
 

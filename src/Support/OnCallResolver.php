@@ -21,7 +21,7 @@ final class OnCallResolver
 
     public function memberAtLevel(int $level, ?CarbonImmutable $now = null): ?Member
     {
-        $members = Member::query()->orderBy('position')->get();
+        $members = Member::query()->whereNotNull('position')->orderBy('position')->get();
         $startsOn = config('pagerlite.rotation.starts_on');
         $timezone = config('pagerlite.rotation.timezone');
 
