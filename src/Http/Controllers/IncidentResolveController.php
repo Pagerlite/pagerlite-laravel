@@ -19,6 +19,6 @@ final class IncidentResolveController
 
         $action->handle($incident, (string) $actorId);
 
-        return to_route('pagerlite.dashboard');
+        return back(fallback: route('pagerlite.dashboard'));
     }
 }

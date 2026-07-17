@@ -10,6 +10,7 @@ use Pagerlite\Laravel\Jobs\EscalateIncident;
 use Pagerlite\Laravel\Jobs\NotifyOnCall;
 use Pagerlite\Laravel\Models\Incident;
 use Pagerlite\Laravel\Models\Member;
+use Pagerlite\Laravel\Models\Shift;
 use Pagerlite\Laravel\Notifications\IncidentTriggered;
 use Pagerlite\Laravel\Support\OnCallResolver;
 
@@ -19,9 +20,8 @@ beforeEach(function (): void {
 });
 
 it('notifies the on-call member and records it on the incident', function (): void {
-    config(['pagerlite.rotation.starts_on' => '2026-01-05']);
-
-    $alice = Member::factory()->create(['position' => 0]);
+    $alice = Member::factory()->create();
+    Shift::factory()->create(['member_id' => $alice->id]);
     $incident = Incident::factory()->create();
 
     new NotifyOnCall($incident)->handle(new OnCallResolver);
@@ -39,9 +39,9 @@ it('notifies the on-call member and records it on the incident', function (): vo
 });
 
 it('schedules an escalation after the configured timeout', function (): void {
-    config(['pagerlite.rotation.starts_on' => '2026-01-05', 'pagerlite.escalation.timeout' => 600]);
+    config(['pagerlite.escalation.timeout' => 600]);
 
-    Member::factory()->create(['position' => 0]);
+    Shift::factory()->create();
     $incident = Incident::factory()->create();
 
     new NotifyOnCall($incident)->handle(new OnCallResolver);

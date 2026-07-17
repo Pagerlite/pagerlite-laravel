@@ -26,6 +26,10 @@ final class PagerLiteServiceProvider extends ServiceProvider
             $this->publishes([
                 __DIR__.'/../config/pagerlite.php' => config_path('pagerlite.php'),
             ], 'pagerlite-config');
+
+            $this->publishes([
+                __DIR__.'/../dist' => public_path('vendor/pagerlite'),
+            ], 'pagerlite-assets');
         }
     }
 

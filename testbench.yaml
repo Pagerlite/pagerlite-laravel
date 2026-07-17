@@ -1,0 +1,12 @@
+providers:
+  - Inertia\ServiceProvider
+  - Pagerlite\Laravel\PagerLiteServiceProvider
+
+env:
+  - APP_KEY="base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+  - APP_ENV="local"
+  - APP_DEBUG=true
+  - DB_CONNECTION="sqlite"
+  - QUEUE_CONNECTION="sync"
+  - MAIL_MAILER="smtp"
+  - PAGERLITE_TOKEN="demo-token"

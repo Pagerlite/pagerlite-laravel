@@ -6,37 +6,51 @@ namespace Pagerlite\Laravel\Support;
 
 use Carbon\CarbonImmutable;
 use Pagerlite\Laravel\Models\Member;
+use Pagerlite\Laravel\Models\Shift;
 
 final class OnCallResolver
 {
     public function current(?CarbonImmutable $now = null): ?Member
     {
-        return $this->memberAtLevel(0, $now);
+        $now ??= CarbonImmutable::now();
+
+        return Shift::query()
+            ->whereHas('member')
+            ->where('starts_at', '<=', $now)
+            ->where('ends_at', '>', $now)
+            ->orderByDesc('starts_at')
+            ->first()?->member;
     }
 
     public function next(?CarbonImmutable $now = null): ?Member
     {
-        return $this->memberAtLevel(1, $now);
+        $now ??= CarbonImmutable::now();
+
+        return Shift::query()
+            ->whereHas('member')
+            ->where('starts_at', '>', $now)
+            ->orderBy('starts_at')
+            ->first()?->member;
     }
 
+    /**
+     * Level 0 is whoever the schedule puts on call right now. Levels above
+     * that walk the escalation chain in order, skipping the level 0 member.
+     */
     public function memberAtLevel(int $level, ?CarbonImmutable $now = null): ?Member
     {
-        $members = Member::query()->whereNotNull('position')->orderBy('position')->get();
-        $startsOn = config('pagerlite.rotation.starts_on');
-        $timezone = config('pagerlite.rotation.timezone');
+        $current = $this->current($now);
 
-        if ($members->isEmpty() || ! is_string($startsOn) || $startsOn === '') {
-            return null;
+        if ($level === 0) {
+            return $current;
         }
 
-        $timezone = is_string($timezone) ? $timezone : 'UTC';
-        $start = CarbonImmutable::parse($startsOn, $timezone)->startOfDay();
-        $now = ($now ?? CarbonImmutable::now())->setTimezone($timezone);
+        $chain = Member::query()->whereNotNull('position')->orderBy('position');
 
-        $count = $members->count();
-        $weeks = (int) floor($start->diffInDays($now) / 7);
-        $index = (($weeks % $count) + $count) % $count;
+        if ($current instanceof Member) {
+            $chain->whereKeyNot($current->id);
+        }
 
-        return $members->get(($index + $level) % $count);
+        return $chain->get()->get($level - 1);
     }
 }

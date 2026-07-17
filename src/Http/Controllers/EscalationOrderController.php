@@ -8,7 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Pagerlite\Laravel\Actions\ReorderMembers;
 use Pagerlite\Laravel\Http\Requests\ReorderMembersRequest;
 
-final class MemberOrderController
+final class EscalationOrderController
 {
     public function __invoke(ReorderMembersRequest $request, ReorderMembers $action): RedirectResponse
     {
@@ -17,6 +17,6 @@ final class MemberOrderController
 
         $action->handle($memberIds);
 
-        return to_route('pagerlite.members.index');
+        return to_route('pagerlite.escalations.index');
     }
 }

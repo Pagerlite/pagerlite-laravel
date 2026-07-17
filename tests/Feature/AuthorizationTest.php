@@ -37,11 +37,11 @@ it('passes the request to the auth callback', function (): void {
     $this->get('/pagerlite')->assertForbidden();
 });
 
-it('renders the incidents page for authorized users', function (): void {
+it('renders the overview page for authorized users', function (): void {
     PagerLite::auth(fn (): bool => true);
 
     $this->get('/pagerlite')->assertInertia(
-        fn (AssertableInertia $page): AssertableInertia => $page->component('Incidents/Index'),
+        fn (AssertableInertia $page): AssertableInertia => $page->component('Overview/Index'),
     );
 });
 

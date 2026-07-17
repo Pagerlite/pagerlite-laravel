@@ -18,7 +18,14 @@ final class VerifyToken
         $token = config('pagerlite.token');
         $provided = $request->bearerToken() ?? $request->route('token');
 
-        abort_unless(is_string($token) && is_string($provided) && hash_equals($token, $provided), 401);
+        $token = is_string($token) ? $token : '';
+        $provided = is_string($provided) ? $provided : '';
+
+        abort_unless(
+            boolean: $token && $provided && hash_equals($token, $provided),
+            code: 401,
+            message: 'Unauthorized',
+        );
 
         return $next($request);
     }

@@ -8,36 +8,31 @@ use Pagerlite\Laravel\Enums\IncidentEventType;
 use Pagerlite\Laravel\Jobs\EscalateIncident;
 use Pagerlite\Laravel\Models\Incident;
 use Pagerlite\Laravel\Models\Member;
+use Pagerlite\Laravel\Models\Shift;
 use Pagerlite\Laravel\Notifications\IncidentTriggered;
 use Pagerlite\Laravel\Support\OnCallResolver;
 
 beforeEach(function (): void {
     Notification::fake();
     Queue::fake();
-
-    config(['pagerlite.rotation.starts_on' => '2026-01-05']);
 });
 
-it('escalates an unacknowledged incident to the next engineer', function (): void {
+it('escalates an unacknowledged incident to the next member of the chain', function (): void {
     $alice = Member::factory()->create(['position' => 0]);
     $bob = Member::factory()->create(['position' => 1]);
+    Shift::factory()->create(['member_id' => $alice->id]);
     $incident = Incident::factory()->create();
-
-    $this->travelTo('2026-01-07 09:00:00');
 
     new EscalateIncident($incident, 1)->handle(new OnCallResolver);
 
-    $onCall = new OnCallResolver()->current();
-    $next = new OnCallResolver()->next();
-
-    Notification::assertSentTo($next, IncidentTriggered::class);
-    Notification::assertNotSentTo($onCall, IncidentTriggered::class);
+    Notification::assertSentTo($bob, IncidentTriggered::class);
+    Notification::assertNotSentTo($alice, IncidentTriggered::class);
 
     $event = $incident->events()->sole();
 
     expect($incident->refresh()->escalation_level)->toBe(1)
         ->and($event->type)->toBe(IncidentEventType::Escalated)
-        ->and($event->member_id)->toBe($next?->id);
+        ->and($event->member_id)->toBe($bob->id);
 
     Queue::assertPushed(
         EscalateIncident::class,
@@ -48,10 +43,8 @@ it('escalates an unacknowledged incident to the next engineer', function (): voi
 });
 
 it('stops once the incident is acknowledged', function (): void {
-    Member::factory()->count(2)->sequence(
-        ['position' => 0],
-        ['position' => 1],
-    )->create();
+    Member::factory()->create(['position' => 0]);
+    Member::factory()->create(['position' => 1]);
     $incident = Incident::factory()->acknowledged()->create();
 
     new EscalateIncident($incident, 1)->handle(new OnCallResolver);
@@ -62,30 +55,22 @@ it('stops once the incident is acknowledged', function (): void {
     expect($incident->refresh()->escalation_level)->toBe(0);
 });
 
-it('stops after every engineer in the rotation has been paged', function (): void {
-    Member::factory()->count(2)->sequence(
-        ['position' => 0],
-        ['position' => 1],
-    )->create();
-    $incident = Incident::factory()->create();
-
-    new EscalateIncident($incident, 2)->handle(new OnCallResolver);
-
-    Notification::assertNothingSent();
-    Queue::assertNothingPushed();
-});
-
-it('stops when the rotation cannot resolve a member', function (): void {
-    config(['pagerlite.rotation.starts_on' => null]);
-
-    Member::factory()->count(2)->sequence(
-        ['position' => 0],
-        ['position' => 1],
-    )->create();
+it('stops when the chain is exhausted', function (): void {
+    $alice = Member::factory()->create(['position' => 0]);
+    Shift::factory()->create(['member_id' => $alice->id]);
     $incident = Incident::factory()->create();
 
     new EscalateIncident($incident, 1)->handle(new OnCallResolver);
 
     Notification::assertNothingSent();
     Queue::assertNothingPushed();
+});
+
+it('pages the chain even when nobody is on call', function (): void {
+    $alice = Member::factory()->create(['position' => 0]);
+    $incident = Incident::factory()->create();
+
+    new EscalateIncident($incident, 1)->handle(new OnCallResolver);
+
+    Notification::assertSentTo($alice, IncidentTriggered::class);
 });

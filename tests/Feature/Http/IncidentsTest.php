@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Auth\GenericUser;
+use Inertia\Testing\AssertableInertia;
 use Pagerlite\Laravel\Enums\IncidentEventType;
 use Pagerlite\Laravel\Enums\IncidentStatus;
 use Pagerlite\Laravel\Models\Incident;
@@ -10,6 +11,36 @@ use Pagerlite\Laravel\PagerLite;
 
 beforeEach(function (): void {
     PagerLite::auth(fn (): bool => true);
+});
+
+it('lists the full incident history newest first', function (): void {
+    $incidents = Incident::factory()->count(6)->create();
+
+    $this->get('/pagerlite/incidents')->assertInertia(
+        fn (AssertableInertia $page): AssertableInertia => $page
+            ->component('Incidents/Index')
+            ->count('incidents.data', 6)
+            ->where('incidents.data.0.id', $incidents->last()?->id),
+    );
+});
+
+it('paginates the incident history', function (): void {
+    Incident::factory()->count(20)->create();
+
+    $this->get('/pagerlite/incidents')->assertInertia(
+        fn (AssertableInertia $page): AssertableInertia => $page
+            ->component('Incidents/Index')
+            ->count('incidents.data', 15)
+            ->where('incidents.total', 20)
+            ->where('incidents.last_page', 2),
+    );
+
+    $this->get('/pagerlite/incidents?page=2')->assertInertia(
+        fn (AssertableInertia $page): AssertableInertia => $page
+            ->component('Incidents/Index')
+            ->count('incidents.data', 5)
+            ->where('incidents.current_page', 2),
+    );
 });
 
 it('acknowledges an incident as the logged-in user', function (): void {

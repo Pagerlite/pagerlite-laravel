@@ -26,12 +26,6 @@ final class EscalateIncident implements ShouldQueue
             return;
         }
 
-        // Escalation walks the rotation once: level 0 was paged by
-        // NotifyOnCall, so past the last member there is nobody left.
-        if ($this->level >= Member::query()->whereNotNull('position')->count()) {
-            return;
-        }
-
         $member = $resolver->memberAtLevel($this->level);
 
         if (! $member instanceof Member) {

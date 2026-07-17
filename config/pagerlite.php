@@ -43,22 +43,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Rotation
-    |--------------------------------------------------------------------------
-    |
-    | The weekly on-call rotation starts on this date and rotates through
-    | the members list in position order, one member per week. Weeks are
-    | interpreted in the given timezone.
-    |
-    */
-
-    'rotation' => [
-        'starts_on' => env('PAGERLITE_ROTATION_STARTS_ON'),
-        'timezone' => env('PAGERLITE_ROTATION_TIMEZONE', 'UTC'),
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
     | Escalation
     |--------------------------------------------------------------------------
     |

@@ -4,130 +4,143 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Pagerlite\Laravel\Models\Member;
+use Pagerlite\Laravel\Models\Shift;
 use Pagerlite\Laravel\Support\OnCallResolver;
 
-function createRotation(): void
-{
-    Member::factory()->create(['name' => 'Alice', 'position' => 0]);
-    Member::factory()->create(['name' => 'Bob', 'position' => 1]);
-    Member::factory()->create(['name' => 'Carol', 'position' => 2]);
+it('resolves the member whose shift covers now', function (): void {
+    $now = CarbonImmutable::parse('2026-07-17 12:00');
+    $alice = Member::factory()->create();
 
-    config()->set('pagerlite.rotation.starts_on', '2026-07-13');
-}
+    Shift::factory()->create([
+        'member_id' => $alice->id,
+        'starts_at' => $now->subHours(2),
+        'ends_at' => $now->addHours(2),
+    ]);
 
-it('resolves the on-call member for each week of the rotation', function (string $now, string $expected): void {
-    createRotation();
-
-    $member = new OnCallResolver()->current(CarbonImmutable::parse($now, 'UTC'));
-
-    expect($member?->name)->toBe($expected);
-})->with([
-    'start of week 0' => ['2026-07-13 00:00:00', 'Alice'],
-    'mid week 0' => ['2026-07-16 12:00:00', 'Alice'],
-    'end of week 0' => ['2026-07-19 23:59:59', 'Alice'],
-    'start of week 1' => ['2026-07-20 00:00:00', 'Bob'],
-    'week 2' => ['2026-07-29 08:00:00', 'Carol'],
-    'week 3 wraps back around' => ['2026-08-04 08:00:00', 'Alice'],
-]);
-
-it('interprets week boundaries in the configured timezone', function (string $nowUtc, string $expected): void {
-    createRotation();
-
-    config()->set('pagerlite.rotation.timezone', 'America/New_York');
-
-    $member = new OnCallResolver()->current(CarbonImmutable::parse($nowUtc, 'UTC'));
-
-    expect($member?->name)->toBe($expected);
-})->with([
-    'sunday night in new york' => ['2026-07-20 03:59:00', 'Alice'],
-    'monday midnight in new york' => ['2026-07-20 04:00:00', 'Bob'],
-]);
-
-it('cycles deterministically when the rotation starts in the future', function (string $now, string $expected): void {
-    createRotation();
-
-    config()->set('pagerlite.rotation.starts_on', '2026-08-03');
-
-    $member = new OnCallResolver()->current(CarbonImmutable::parse($now, 'UTC'));
-
-    expect($member?->name)->toBe($expected);
-})->with([
-    'one week before' => ['2026-07-28 00:00:00', 'Carol'],
-    'three weeks before' => ['2026-07-15 00:00:00', 'Alice'],
-]);
-
-it('resolves the next member for escalation', function (): void {
-    createRotation();
-
-    $resolver = new OnCallResolver;
-    $now = CarbonImmutable::parse('2026-07-16 12:00:00', 'UTC');
-
-    expect($resolver->next($now)?->name)->toBe('Bob')
-        ->and($resolver->memberAtLevel(2, $now)?->name)->toBe('Carol')
-        ->and($resolver->memberAtLevel(3, $now)?->name)->toBe('Alice');
+    expect(new OnCallResolver()->current($now)?->is($alice))->toBeTrue();
 });
 
-it('keeps paging the only member when the rotation has one member', function (): void {
-    Member::factory()->create(['name' => 'Alice', 'position' => 0]);
+it('returns null when no shift covers now', function (): void {
+    $now = CarbonImmutable::parse('2026-07-17 12:00');
 
-    config()->set('pagerlite.rotation.starts_on', '2026-07-13');
+    Shift::factory()->create([
+        'starts_at' => $now->subHours(4),
+        'ends_at' => $now->subHours(2),
+    ]);
 
-    $resolver = new OnCallResolver;
+    Shift::factory()->create([
+        'starts_at' => $now->addHours(2),
+        'ends_at' => $now->addHours(4),
+    ]);
 
-    expect($resolver->current()?->name)->toBe('Alice')
-        ->and($resolver->next()?->name)->toBe('Alice');
+    expect(new OnCallResolver()->current($now))->toBeNull();
 });
 
-it('excludes unplaced members from the rotation', function (): void {
-    createRotation();
+it('prefers the most recently started covering shift', function (): void {
+    $now = CarbonImmutable::parse('2026-07-17 12:00');
+    $alice = Member::factory()->create();
+    $bob = Member::factory()->create();
 
-    Member::factory()->create(['name' => 'Dave', 'position' => null]);
+    Shift::factory()->create([
+        'member_id' => $alice->id,
+        'starts_at' => $now->subHours(4),
+        'ends_at' => $now->addHours(8),
+    ]);
 
-    $resolver = new OnCallResolver;
-    $now = CarbonImmutable::parse('2026-08-04 08:00:00', 'UTC');
+    Shift::factory()->create([
+        'member_id' => $bob->id,
+        'starts_at' => $now->subHours(2),
+        'ends_at' => $now->addHours(2),
+    ]);
 
-    expect($resolver->current($now)?->name)->toBe('Alice')
-        ->and($resolver->next($now)?->name)->toBe('Bob');
+    expect(new OnCallResolver()->current($now)?->is($bob))->toBeTrue();
 });
 
-it('excludes removed members from the rotation', function (): void {
-    createRotation();
+it('ignores shifts of removed members', function (): void {
+    $now = CarbonImmutable::parse('2026-07-17 12:00');
+    $alice = Member::factory()->create();
 
-    Member::query()->where('name', 'Alice')->sole()->delete();
+    Shift::factory()->create([
+        'member_id' => $alice->id,
+        'starts_at' => $now->subHours(2),
+        'ends_at' => $now->addHours(2),
+    ]);
 
-    $member = new OnCallResolver()->current(CarbonImmutable::parse('2026-07-16 12:00:00', 'UTC'));
+    $alice->delete();
 
-    expect($member?->name)->toBe('Bob');
-});
-
-it('returns null when there are no members', function (): void {
-    config()->set('pagerlite.rotation.starts_on', '2026-07-13');
-
-    expect(new OnCallResolver()->current())->toBeNull();
-});
-
-it('returns null when the rotation start is not configured', function (): void {
-    Member::factory()->create();
-
-    config()->set('pagerlite.rotation.starts_on');
-
-    expect(new OnCallResolver()->current())->toBeNull();
-});
-
-it('falls back to UTC when the timezone is not configured', function (): void {
-    createRotation();
-
-    config()->set('pagerlite.rotation.timezone');
-
-    $member = new OnCallResolver()->current(CarbonImmutable::parse('2026-07-20 00:00:00', 'UTC'));
-
-    expect($member?->name)->toBe('Bob');
+    expect(new OnCallResolver()->current($now))->toBeNull();
 });
 
 it('uses the current time by default', function (): void {
-    createRotation();
+    $alice = Member::factory()->create();
 
-    $this->travelTo('2026-07-21 09:00:00');
+    Shift::factory()->create(['member_id' => $alice->id]);
 
-    expect(new OnCallResolver()->current()?->name)->toBe('Bob');
+    expect(new OnCallResolver()->current()?->is($alice))->toBeTrue();
+});
+
+it('resolves the member of the next upcoming shift', function (): void {
+    $now = CarbonImmutable::parse('2026-07-17 12:00');
+    $bob = Member::factory()->create();
+    $carol = Member::factory()->create();
+
+    Shift::factory()->create([
+        'member_id' => $carol->id,
+        'starts_at' => $now->addHours(5),
+        'ends_at' => $now->addHours(10),
+    ]);
+
+    Shift::factory()->create([
+        'member_id' => $bob->id,
+        'starts_at' => $now->addHours(2),
+        'ends_at' => $now->addHours(5),
+    ]);
+
+    expect(new OnCallResolver()->next($now)?->is($bob))->toBeTrue();
+});
+
+it('treats level zero as the scheduled on-call member', function (): void {
+    $now = CarbonImmutable::parse('2026-07-17 12:00');
+    $alice = Member::factory()->create();
+
+    Shift::factory()->create([
+        'member_id' => $alice->id,
+        'starts_at' => $now->subHours(2),
+        'ends_at' => $now->addHours(2),
+    ]);
+
+    expect(new OnCallResolver()->memberAtLevel(0, $now)?->is($alice))->toBeTrue();
+});
+
+it('walks the escalation chain skipping the on-call member', function (): void {
+    $now = CarbonImmutable::parse('2026-07-17 12:00');
+    $alice = Member::factory()->create(['position' => 0]);
+    $bob = Member::factory()->create(['position' => 1]);
+    $carol = Member::factory()->create(['position' => 2]);
+
+    Shift::factory()->create([
+        'member_id' => $alice->id,
+        'starts_at' => $now->subHours(2),
+        'ends_at' => $now->addHours(2),
+    ]);
+
+    $resolver = new OnCallResolver;
+
+    expect($resolver->memberAtLevel(1, $now)?->is($bob))->toBeTrue()
+        ->and($resolver->memberAtLevel(2, $now)?->is($carol))->toBeTrue()
+        ->and($resolver->memberAtLevel(3, $now))->toBeNull();
+});
+
+it('walks the chain from the top when nobody is on call', function (): void {
+    $now = CarbonImmutable::parse('2026-07-17 12:00');
+    $alice = Member::factory()->create(['position' => 0]);
+
+    expect(new OnCallResolver()->memberAtLevel(1, $now)?->is($alice))->toBeTrue();
+});
+
+it('leaves members without a position out of the chain', function (): void {
+    $now = CarbonImmutable::parse('2026-07-17 12:00');
+    Member::factory()->create(['position' => null]);
+
+    expect(new OnCallResolver()->memberAtLevel(1, $now))->toBeNull();
 });
