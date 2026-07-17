@@ -6,6 +6,7 @@ namespace Pagerlite\Laravel;
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Pagerlite\Laravel\Console\InstallCommand;
 use Pagerlite\Laravel\Http\Middleware\Authorize;
 use Pagerlite\Laravel\Http\Middleware\HandleInertiaRequests;
 
@@ -23,6 +24,8 @@ final class PagerLiteServiceProvider extends ServiceProvider
         $this->registerRoutes();
 
         if ($this->app->runningInConsole()) {
+            $this->commands([InstallCommand::class]);
+
             $this->publishes([
                 __DIR__.'/../config/pagerlite.php' => config_path('pagerlite.php'),
             ], 'pagerlite-config');

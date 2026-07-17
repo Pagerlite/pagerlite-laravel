@@ -1,6 +1,6 @@
 {
     "name": "pagerlite/laravel",
-    "description": "Pagerlite package for Laravel apps.",
+    "description": "A dead-simple, self-hosted on-call and paging system for Laravel.",
     "keywords": [
         "php",
         "laravel",
