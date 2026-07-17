@@ -23,7 +23,7 @@ jobs:
       uses: shivammathur/setup-php@v2
       with:
         php-version: ${{ matrix.php }}
-        extensions: dom, mbstring, zip, pdo_sqlite
+        extensions: dom, fileinfo, mbstring, zip, pdo_sqlite
         coverage: pcov
 
     - name: Get Composer cache directory
