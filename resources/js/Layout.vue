@@ -21,13 +21,13 @@ const linkClasses = (active, muted = true) =>
 </script>
 
 <template>
-    <div class="bg-[#F8F9FA] text-gray-900 h-screen flex overflow-hidden antialiased selection:bg-indigo-500/30">
+    <div class="bg-[#F8F9FA] text-gray-900 h-screen flex overflow-hidden antialiased selection:bg-zinc-500/30">
         <!-- Sidebar -->
         <aside class="w-[280px] flex-shrink-0 flex flex-col h-full overflow-y-auto z-20">
             <!-- Logo -->
             <div class="h-24 flex items-center px-8">
                 <div class="flex items-center gap-3">
-                    <div class="flex items-center justify-center w-8 h-8 rounded-full bg-indigo-50 text-indigo-600">
+                    <div class="flex items-center justify-center w-8 h-8 rounded-full bg-zinc-100 text-zinc-900">
                         <Icon name="asterisk" class="text-xl" />
                     </div>
                     <span class="font-semibold text-lg tracking-tight uppercase">PagerLite</span>

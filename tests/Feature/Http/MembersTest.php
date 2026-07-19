@@ -6,7 +6,9 @@ use Inertia\Testing\AssertableInertia;
 use Pagerlite\Laravel\Enums\IncidentEventType;
 use Pagerlite\Laravel\Models\IncidentEvent;
 use Pagerlite\Laravel\Models\Member;
+use Pagerlite\Laravel\Models\Shift;
 use Pagerlite\Laravel\PagerLite;
+use Pagerlite\Laravel\Support\OnCallResolver;
 
 beforeEach(function (): void {
     PagerLite::auth(fn (): bool => true);
@@ -71,6 +73,61 @@ it('removes a member but keeps their history', function (): void {
         ->and(Member::withTrashed()->find($member->id))->not->toBeNull()
         ->and($event->refresh()->member_id)->toBe($member->id)
         ->and($event->member?->name)->toBe($member->name);
+});
+
+it('takes a removed member off call from today onward but keeps past days', function (): void {
+    $member = Member::factory()->create();
+    $today = now()->toImmutable()->utc()->startOfDay();
+
+    $past = Shift::factory()->create([
+        'member_id' => $member->id,
+        'starts_at' => $today->subDays(10),
+        'ends_at' => $today->subDays(5),
+    ]);
+    $running = Shift::factory()->create([
+        'member_id' => $member->id,
+        'starts_at' => $today->subDays(2),
+        'ends_at' => $today->addDays(2),
+    ]);
+    $future = Shift::factory()->create([
+        'member_id' => $member->id,
+        'starts_at' => $today->addDays(7),
+        'ends_at' => $today->addDays(14),
+    ]);
+    $other = Shift::factory()->create([
+        'starts_at' => $today->addDays(20),
+        'ends_at' => $today->addDays(27),
+    ]);
+
+    $this->delete("/pagerlite/members/{$member->id}")->assertRedirect('/pagerlite/members');
+
+    expect(Shift::query()->find($future->id))->toBeNull()
+        ->and($past->refresh()->ends_at)->toEqual($today->subDays(5))
+        ->and($running->refresh()->ends_at)->toEqual($today)
+        ->and(Shift::query()->find($other->id))->not->toBeNull();
+});
+
+it('restores a member with their past shifts only', function (): void {
+    $member = Member::factory()->create();
+    $today = now()->toImmutable()->utc()->startOfDay();
+
+    Shift::factory()->create([
+        'member_id' => $member->id,
+        'starts_at' => $today->subDays(10),
+        'ends_at' => $today->subDays(5),
+    ]);
+    Shift::factory()->create([
+        'member_id' => $member->id,
+        'starts_at' => $today,
+        'ends_at' => $today->addDays(7),
+    ]);
+
+    $this->delete("/pagerlite/members/{$member->id}");
+    $this->post("/pagerlite/members/{$member->id}/restore");
+
+    expect($member->refresh()->shifts()->count())->toBe(1)
+        ->and($member->shifts()->sole()->ends_at->isPast())->toBeTrue()
+        ->and(app(OnCallResolver::class)->current())->toBeNull();
 });
 
 it('rejects the email of a removed member', function (): void {

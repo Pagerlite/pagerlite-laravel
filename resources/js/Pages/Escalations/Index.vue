@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { router, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import Layout from '../../Layout.vue';
 import { initials, memberColor } from '../../Support/members.js';
 
@@ -60,7 +60,7 @@ const saveOrder = () =>
         <p class="text-sm text-gray-500 mt-1.5">Who gets paged next when an incident is not acknowledged in time.</p>
       </div>
       <button v-if="orderDirty" type="button"
-        class="flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-all font-medium text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
+        class="flex items-center justify-center gap-2 px-4 py-2.5 bg-zinc-900 text-white rounded-xl hover:bg-zinc-800 transition-all font-medium text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-1 cursor-pointer"
         @click="saveOrder">
         Save order
       </button>
@@ -87,7 +87,10 @@ const saveOrder = () =>
                     {{ initials(member.name) }}
                   </div>
                   <div>
-                    <div class="text-sm text-gray-900">{{ member.name }}</div>
+                    <Link :href="`${path}/members/${member.id}`"
+                      class="text-sm text-gray-900 hover:text-zinc-500 transition-colors">
+                      {{ member.name }}
+                    </Link>
                     <div class="text-xs text-gray-500">{{ member.email }}</div>
                   </div>
                 </div>
@@ -99,12 +102,12 @@ const saveOrder = () =>
               </td>
               <td class="py-3.5 px-5 text-right whitespace-nowrap">
                 <button type="button"
-                  class="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm disabled:opacity-30"
+                  class="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm disabled:opacity-30 enabled:cursor-pointer"
                   :disabled="index === 0" aria-label="Move up" @click="move(index, -1)">
                   ↑
                 </button>
                 <button type="button"
-                  class="ml-1.5 w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm disabled:opacity-30"
+                  class="ml-1.5 w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm disabled:opacity-30 enabled:cursor-pointer"
                   :disabled="index === chain.length - 1" aria-label="Move down" @click="move(index, 1)">
                   ↓
                 </button>
@@ -137,7 +140,7 @@ const saveOrder = () =>
               </td>
               <td class="py-3.5 px-5 text-right whitespace-nowrap">
                 <button type="button"
-                  class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-600 text-xs font-medium hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm"
+                  class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-600 text-xs font-medium hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm cursor-pointer"
                   @click="add(member)">
                   Add to chain
                 </button>

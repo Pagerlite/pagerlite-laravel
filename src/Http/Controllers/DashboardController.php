@@ -13,10 +13,15 @@ final class DashboardController
 {
     public function __invoke(OnCallResolver $resolver): Response
     {
+        $current = $resolver->currentShift();
+        $next = $resolver->nextShift();
+
         return Inertia::render('Overview/Index', [
             'incidents' => Incident::query()->latest()->orderByDesc('id')->limit(5)->get(),
-            'onCall' => $resolver->current(),
-            'nextOnCall' => $resolver->next(),
+            'onCall' => $current?->member,
+            'nextOnCall' => $next?->member,
+            'onCallShift' => $current?->only(['starts_at', 'ends_at']),
+            'nextShift' => $next?->only(['starts_at', 'ends_at']),
         ]);
     }
 }

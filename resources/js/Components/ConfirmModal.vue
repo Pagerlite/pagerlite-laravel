@@ -26,15 +26,15 @@ defineEmits(['confirm', 'cancel']);
                     <div class="flex justify-end gap-2.5 mt-6">
                         <button
                             type="button"
-                            class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-gray-600 text-sm font-medium hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm"
+                            class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-gray-600 text-sm font-medium hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm cursor-pointer"
                             @click="$emit('cancel')"
                         >
                             Cancel
                         </button>
                         <button
                             type="button"
-                            class="px-4 py-2 rounded-xl text-white text-sm font-medium transition-all shadow-sm"
-                            :class="danger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-indigo-600 hover:bg-indigo-700'"
+                            class="px-4 py-2 rounded-xl text-white text-sm font-medium transition-all shadow-sm cursor-pointer"
+                            :class="danger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-zinc-900 hover:bg-zinc-800'"
                             @click="$emit('confirm')"
                         >
                             {{ confirmLabel }}

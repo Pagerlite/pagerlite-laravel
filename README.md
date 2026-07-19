@@ -2,12 +2,16 @@
 
 A dead-simple, self-hosted on-call and paging system for Laravel — in the spirit of Horizon and Telescope. Install the package, visit `/pagerlite`, add your team, and drag someone onto the calendar: when an incident comes in, PagerLite emails whoever is on call and escalates until somebody acknowledges. Everything lives in your own database; no data ever leaves your app.
 
+![The PagerLite dashboard](docs/screenshot.png)
+
 ## Features
 
 - **Incident ingestion** — a single `POST` endpoint any monitoring tool can hit, plus a `PagerLite::notify()` facade for reporting incidents from your own code.
 - **On-call schedule** — a drag-and-drop, day-based calendar. Drag a member onto a day, stretch the shift across as many days as you like. One person on call at a time.
 - **Escalation chain** — if the on-call member doesn't acknowledge within the timeout, the next member in the chain is paged, and so on until someone responds.
-- **Acknowledge & resolve** — one click from the dashboard, with a full per-incident event history.
+- **Acknowledge & resolve** — straight from the dashboard (with a confirmation step), plus a full per-incident timeline: who was paged, when it escalated, who acknowledged and resolved it.
+- **Member insights** — every member has a page with their on-call history, days on call per month, and the incidents they were paged for.
+- **Embeddable calendar** — share a read-only view of the schedule via a secret link, ready to iframe into a wiki or status page.
 - **Email notifications** — sent through your app's existing mail configuration. No third-party services.
 
 ## Requirements
@@ -84,6 +88,28 @@ PagerLite::notify('Nightly backup failed', 'Disk full on backup volume', 'backup
 
 The schedule operates on UTC days: shifts hand over at midnight UTC, and every member sees the same calendar regardless of their timezone.
 
+## Embedding the calendar
+
+Set a secret in `.env`:
+
+```env
+PAGERLITE_EMBED_TOKEN=another-long-random-secret
+```
+
+The read-only calendar is then available — without logging in — at:
+
+```
+https://your-app.test/pagerlite/embed/calendar/{token}
+```
+
+Drop it into an iframe on a wiki or status page:
+
+```html
+<iframe src="https://your-app.test/pagerlite/embed/calendar/your-token" width="100%" height="1000"></iframe>
+```
+
+Anyone with the link can see who is on call (names and schedule only — no incidents, no editing). Leave `PAGERLITE_EMBED_TOKEN` unset and the embed URL does not exist.
+
 ## Configuration
 
 The published `config/pagerlite.php` covers everything; each option also has an environment variable:
@@ -92,6 +118,7 @@ The published `config/pagerlite.php` covers everything; each option also has an 
 | --- | --- | --- |
 | `PAGERLITE_PATH` | `pagerlite` | URI path where the dashboard is served. |
 | `PAGERLITE_TOKEN` | — | Bearer token required by the events endpoint. |
+| `PAGERLITE_EMBED_TOKEN` | — | Secret enabling the public read-only calendar. Unset = disabled. |
 | `PAGERLITE_ESCALATION_TIMEOUT` | `300` | Seconds to wait for an acknowledgement before escalating. |
 | `PAGERLITE_USER_MODEL` | `App\Models\User` | Host-app user model that acknowledge/resolve actions are attributed to. |
 

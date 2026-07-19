@@ -10,7 +10,7 @@ use Pagerlite\Laravel\Models\Shift;
 
 final class OnCallResolver
 {
-    public function current(?CarbonImmutable $now = null): ?Member
+    public function currentShift(?CarbonImmutable $now = null): ?Shift
     {
         $now ??= CarbonImmutable::now();
 
@@ -19,10 +19,10 @@ final class OnCallResolver
             ->where('starts_at', '<=', $now)
             ->where('ends_at', '>', $now)
             ->orderByDesc('starts_at')
-            ->first()?->member;
+            ->first();
     }
 
-    public function next(?CarbonImmutable $now = null): ?Member
+    public function nextShift(?CarbonImmutable $now = null): ?Shift
     {
         $now ??= CarbonImmutable::now();
 
@@ -30,7 +30,17 @@ final class OnCallResolver
             ->whereHas('member')
             ->where('starts_at', '>', $now)
             ->orderBy('starts_at')
-            ->first()?->member;
+            ->first();
+    }
+
+    public function current(?CarbonImmutable $now = null): ?Member
+    {
+        return $this->currentShift($now)?->member;
+    }
+
+    public function next(?CarbonImmutable $now = null): ?Member
+    {
+        return $this->nextShift($now)?->member;
     }
 
     /**

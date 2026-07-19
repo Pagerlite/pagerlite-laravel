@@ -42,6 +42,44 @@ it('escalates an unacknowledged incident to the next member of the chain', funct
     );
 });
 
+it('does not escalate before the timeout has passed since the last page', function (): void {
+    $alice = Member::factory()->create(['position' => 0]);
+    $bob = Member::factory()->create(['position' => 1]);
+    Shift::factory()->create(['member_id' => $alice->id]);
+    $incident = Incident::factory()->create();
+
+    // The sync queue driver runs delayed jobs immediately; the on-call
+    // member was paged just now, so the chain must not fire.
+    $incident->events()->create([
+        'type' => IncidentEventType::Notified,
+        'member_id' => $alice->id,
+    ]);
+
+    new EscalateIncident($incident, 1)->handle(new OnCallResolver);
+
+    Notification::assertNotSentTo($bob, IncidentTriggered::class);
+    Queue::assertNothingPushed();
+
+    expect($incident->refresh()->escalation_level)->toBe(0);
+});
+
+it('escalates once the timeout has passed since the last page', function (): void {
+    $alice = Member::factory()->create(['position' => 0]);
+    $bob = Member::factory()->create(['position' => 1]);
+    Shift::factory()->create(['member_id' => $alice->id]);
+    $incident = Incident::factory()->create();
+
+    $incident->events()->create([
+        'type' => IncidentEventType::Notified,
+        'member_id' => $alice->id,
+        'created_at' => now()->subSeconds(301),
+    ]);
+
+    new EscalateIncident($incident, 1)->handle(new OnCallResolver);
+
+    Notification::assertSentTo($bob, IncidentTriggered::class);
+});
+
 it('stops once the incident is acknowledged', function (): void {
     Member::factory()->create(['position' => 0]);
     Member::factory()->create(['position' => 1]);

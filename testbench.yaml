@@ -8,5 +8,7 @@ env:
   - APP_DEBUG=true
   - DB_CONNECTION="sqlite"
   - QUEUE_CONNECTION="sync"
-  - MAIL_MAILER="smtp"
+  - MAIL_MAILER="log"
   - PAGERLITE_TOKEN="demo-token"
+  - PAGERLITE_USER_MODEL='Illuminate\Foundation\Auth\User'
+  - PAGERLITE_EMBED_TOKEN="embed-demo"

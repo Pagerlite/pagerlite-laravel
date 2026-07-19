@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
     plugins: [vue(), tailwindcss()],
+    publicDir: 'resources/public',
     build: {
         outDir: 'dist',
         rollupOptions: {

@@ -1,19 +1,25 @@
 <script setup>
 import { computed } from 'vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, usePage, usePoll } from '@inertiajs/vue3';
 import Layout from '../../Layout.vue';
 import Icon from '../../Components/Icon.vue';
 import IncidentsTable from '../../Components/IncidentsTable.vue';
+import { shiftRange } from '../../Support/calendar.js';
 import { initials, memberColor } from '../../Support/members.js';
 
 const props = defineProps({
     incidents: { type: Array, default: () => [] },
     onCall: { type: Object, default: null },
     nextOnCall: { type: Object, default: null },
+    onCallShift: { type: Object, default: null },
+    nextShift: { type: Object, default: null },
 });
 
 const page = usePage();
 const path = computed(() => page.props.pagerlitePath);
+
+// Keep the on-call cards and recent incidents live without a refresh.
+usePoll(10000, { only: ['incidents', 'onCall', 'nextOnCall', 'onCallShift', 'nextShift'] });
 
 const showNext = computed(
     () => props.nextOnCall && (!props.onCall || props.nextOnCall.id !== props.onCall.id),
@@ -47,16 +53,26 @@ const showNext = computed(
                     </div>
                     <div class="flex-1">
                         <div class="flex items-center justify-between">
-                            <h3 class="font-medium text-gray-900 text-sm">{{ onCall.name }}</h3>
+                            <Link :href="`${path}/members/${onCall.id}`"
+                                class="font-medium text-gray-900 text-sm hover:text-zinc-500 transition-colors">
+                                {{ onCall.name }}
+                            </Link>
                             <span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-indigo-50 text-indigo-700 tracking-wider uppercase border border-indigo-100/50">Primary</span>
                         </div>
                         <p class="text-xs text-gray-500 mt-0.5">{{ onCall.email }}</p>
+                        <p v-if="onCallShift" class="text-xs text-gray-400 mt-1">{{ shiftRange(onCallShift) }}</p>
                         <div class="flex items-center gap-2.5 mt-4">
-                            <button type="button" title="Notified via phone" class="flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm">
+                            <button type="button" class="relative group/tip flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm cursor-pointer">
                                 <Icon name="phone" class="text-sm" />
+                                <span class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 rounded-lg bg-zinc-900 text-white text-[11px] font-medium whitespace-nowrap opacity-0 group-hover/tip:opacity-100 transition-opacity shadow-sm z-10">
+                                    Notified via phone
+                                </span>
                             </button>
-                            <button type="button" title="Notified via email" class="flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm">
+                            <button type="button" class="relative group/tip flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm cursor-pointer">
                                 <Icon name="letter" class="text-sm" />
+                                <span class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 rounded-lg bg-zinc-900 text-white text-[11px] font-medium whitespace-nowrap opacity-0 group-hover/tip:opacity-100 transition-opacity shadow-sm z-10">
+                                    Notified via email
+                                </span>
                             </button>
                         </div>
                     </div>
@@ -73,16 +89,26 @@ const showNext = computed(
                     </div>
                     <div class="flex-1">
                         <div class="flex items-center justify-between">
-                            <h3 class="font-medium text-gray-900 text-sm">{{ nextOnCall.name }}</h3>
+                            <Link :href="`${path}/members/${nextOnCall.id}`"
+                                class="font-medium text-gray-900 text-sm hover:text-zinc-500 transition-colors">
+                                {{ nextOnCall.name }}
+                            </Link>
                             <span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-gray-200 text-gray-700 tracking-wider uppercase border border-gray-200">Next up</span>
                         </div>
                         <p class="text-xs text-gray-500 mt-0.5">{{ nextOnCall.email }}</p>
+                        <p v-if="nextShift" class="text-xs text-gray-400 mt-1">{{ shiftRange(nextShift) }}</p>
                         <div class="flex items-center gap-2.5 mt-4">
-                            <button type="button" title="Notified via phone" class="flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm">
+                            <button type="button" class="relative group/tip flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm cursor-pointer">
                                 <Icon name="phone" class="text-sm" />
+                                <span class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 rounded-lg bg-zinc-900 text-white text-[11px] font-medium whitespace-nowrap opacity-0 group-hover/tip:opacity-100 transition-opacity shadow-sm z-10">
+                                    Notified via phone
+                                </span>
                             </button>
-                            <button type="button" title="Notified via email" class="flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm">
+                            <button type="button" class="relative group/tip flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-500 hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm cursor-pointer">
                                 <Icon name="letter" class="text-sm" />
+                                <span class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 rounded-lg bg-zinc-900 text-white text-[11px] font-medium whitespace-nowrap opacity-0 group-hover/tip:opacity-100 transition-opacity shadow-sm z-10">
+                                    Notified via email
+                                </span>
                             </button>
                         </div>
                     </div>
@@ -108,7 +134,7 @@ const showNext = computed(
         <div class="flex-1 pb-14">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-xs font-semibold tracking-wider text-gray-400">RECENT INCIDENTS</h2>
-                <Link :href="`${path}/incidents`" class="text-xs font-medium text-indigo-600 hover:text-indigo-700 transition-colors flex items-center gap-1.5">
+                <Link :href="`${path}/incidents`" class="text-xs font-medium text-zinc-600 hover:text-zinc-900 transition-colors flex items-center gap-1.5">
                     View all
                     <Icon name="arrow-right" />
                 </Link>

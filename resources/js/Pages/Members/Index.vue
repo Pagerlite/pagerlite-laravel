@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { router, useForm, usePage } from '@inertiajs/vue3';
+import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import Layout from '../../Layout.vue';
 import ConfirmModal from '../../Components/ConfirmModal.vue';
 import { initials, memberColor } from '../../Support/members.js';
@@ -26,7 +26,7 @@ const pending = ref(null);
 const remove = (member) => {
     pending.value = {
         title: 'Remove member',
-        message: `Remove ${member.name}? Their incident history is kept and you can restore them later.`,
+        message: `Remove ${member.name}? They come off call from today onward. Their history is kept and you can restore them later.`,
         confirmLabel: 'Remove',
         danger: true,
         run: () => router.delete(`${path.value}/members/${member.id}`, { preserveScroll: true }),
@@ -36,7 +36,7 @@ const remove = (member) => {
 const restore = (member) => {
     pending.value = {
         title: 'Restore member',
-        message: `Bring ${member.name} back? They return outside the escalation chain and without shifts.`,
+        message: `Bring ${member.name} back? They return outside the escalation chain with their past shifts only.`,
         confirmLabel: 'Restore',
         danger: false,
         run: () => router.post(`${path.value}/members/${member.id}/restore`, {}, { preserveScroll: true }),
@@ -77,7 +77,10 @@ const confirmPending = () => {
                                         {{ initials(member.name) }}
                                     </div>
                                     <div>
-                                        <div class="text-sm text-gray-900">{{ member.name }}</div>
+                                        <Link :href="`${path}/members/${member.id}`"
+                                            class="text-sm text-gray-900 hover:text-zinc-500 transition-colors">
+                                            {{ member.name }}
+                                        </Link>
                                         <div class="text-xs text-gray-500">{{ member.email }}</div>
                                     </div>
                                 </div>
@@ -85,7 +88,7 @@ const confirmPending = () => {
                             <td class="py-3.5 px-5 text-right whitespace-nowrap">
                                 <button
                                     type="button"
-                                    class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-rose-500 text-xs font-medium hover:border-rose-200 hover:bg-rose-50/50 transition-all shadow-sm"
+                                    class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-rose-500 text-xs font-medium hover:border-rose-200 hover:bg-rose-50/50 transition-all shadow-sm cursor-pointer"
                                     @click="remove(member)"
                                 >
                                     Remove
@@ -108,7 +111,7 @@ const confirmPending = () => {
                             v-model="form.name"
                             type="text"
                             placeholder="Name"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-300"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-zinc-500/40 focus:border-zinc-400"
                         />
                         <p v-if="form.errors.name" class="text-xs text-rose-500 mt-1.5">{{ form.errors.name }}</p>
                     </div>
@@ -117,13 +120,13 @@ const confirmPending = () => {
                             v-model="form.email"
                             type="email"
                             placeholder="Email"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-300"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-zinc-500/40 focus:border-zinc-400"
                         />
                         <p v-if="form.errors.email" class="text-xs text-rose-500 mt-1.5">{{ form.errors.email }}</p>
                     </div>
                     <button
                         type="submit"
-                        class="px-4 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-all font-medium text-sm shadow-sm h-fit disabled:opacity-60"
+                        class="px-4 py-2.5 bg-zinc-900 text-white rounded-xl hover:bg-zinc-800 transition-all font-medium text-sm shadow-sm h-fit disabled:opacity-60 enabled:cursor-pointer"
                         :disabled="form.processing"
                     >
                         Add member
@@ -147,7 +150,10 @@ const confirmPending = () => {
                                         {{ initials(member.name) }}
                                     </div>
                                     <div>
-                                        <div class="text-sm text-gray-900">{{ member.name }}</div>
+                                        <Link :href="`${path}/members/${member.id}`"
+                                            class="text-sm text-gray-900 hover:text-zinc-500 transition-colors">
+                                            {{ member.name }}
+                                        </Link>
                                         <div class="text-xs text-gray-500">{{ member.email }}</div>
                                     </div>
                                 </div>
@@ -155,7 +161,7 @@ const confirmPending = () => {
                             <td class="py-3.5 px-5 text-right whitespace-nowrap">
                                 <button
                                     type="button"
-                                    class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-600 text-xs font-medium hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm"
+                                    class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-600 text-xs font-medium hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm cursor-pointer"
                                     @click="restore(member)"
                                 >
                                     Restore

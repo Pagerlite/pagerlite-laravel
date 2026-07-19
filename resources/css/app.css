@@ -5,10 +5,16 @@
 
 @source '../js';
 
-body {
-    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+@source inline('bg-{rose,amber,emerald}-50 text-{rose,amber,emerald}-700 border-{rose,amber,emerald}-100/50');
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
+/* Scrollbars and FullCalendar render third-party DOM we can't put utility
+   classes on, so they're styled here — with theme values, never raw ones.
+   Unlayered on purpose: FullCalendar's own stylesheet is unlayered, and
+   layered rules would lose to it no matter the order. */
 ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -19,77 +25,52 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #e4e4e7;
-    border-radius: 4px;
+    @apply bg-zinc-200 rounded;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #d4d4d8;
+    @apply bg-zinc-300;
 }
 
-/* FullCalendar, restyled to match the dashboard. */
 .fc {
-    --fc-border-color: #f3f4f6;
-    --fc-today-bg-color: #eef2ff40;
-    --fc-page-bg-color: #ffffff;
-    font-size: 0.75rem;
+    @apply text-xs;
+
+    --fc-border-color: var(--color-gray-100);
+    --fc-today-bg-color: color-mix(in srgb, var(--color-indigo-50) 25%, transparent);
+    --fc-page-bg-color: var(--color-white);
 }
 
 .fc .fc-toolbar-title {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: #111827;
+    @apply text-sm font-medium text-gray-900;
 }
 
 .fc .fc-button {
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    color: #6b7280;
-    font-size: 0.75rem;
-    font-weight: 500;
-    border-radius: 0.5rem;
-    padding: 0.375rem 0.75rem;
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    @apply bg-white border border-solid border-gray-200 text-gray-500 text-xs font-medium rounded-lg px-3 py-1.5 shadow-xs cursor-pointer;
 }
 
 .fc .fc-button:hover {
-    background: #f9fafb;
-    color: #111827;
-    border-color: #d1d5db;
+    @apply bg-gray-50 text-gray-900 border-gray-300;
 }
 
 .fc .fc-button-primary:not(:disabled).fc-button-active,
 .fc .fc-button-primary:not(:disabled):active {
-    background: #4f46e5;
-    border-color: #4f46e5;
-    color: #ffffff;
+    @apply bg-indigo-600 border-indigo-600 text-white;
 }
 
 .fc .fc-button:focus,
 .fc .fc-button-primary:not(:disabled).fc-button-active:focus,
 .fc .fc-button-primary:not(:disabled):active:focus {
-    box-shadow: 0 0 0 2px rgb(99 102 241 / 0.4);
+    @apply ring-2 ring-indigo-500/40;
 }
 
 .fc .fc-col-header-cell-cushion {
-    color: #6b7280;
-    font-weight: 500;
-    padding: 0.5rem;
+    @apply text-gray-500 font-medium p-2;
 }
 
 .fc .fc-timegrid-slot-label-cushion {
-    color: #9ca3af;
+    @apply text-gray-400;
 }
 
 .fc .fc-event {
-    border: none;
-    border-radius: 0.5rem;
-    padding: 0.125rem 0.375rem;
-    font-weight: 500;
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-}
-
-.fc .pagerlite-past {
-    background: #f9fafb;
-    cursor: not-allowed;
+    @apply border-none rounded-lg px-1.5 py-0.5 font-medium shadow-xs;
 }

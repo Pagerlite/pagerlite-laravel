@@ -14,7 +14,7 @@ defineProps({
                 :href="link.url"
                 class="px-3 py-1.5 rounded-lg text-xs font-medium border shadow-sm transition-all"
                 :class="link.active
-                    ? 'bg-indigo-600 text-white border-indigo-600'
+                    ? 'bg-zinc-900 text-white border-zinc-900'
                     : 'bg-white border-gray-200 text-gray-600 hover:text-gray-900 hover:border-gray-300'"
                 v-html="link.label"
             />

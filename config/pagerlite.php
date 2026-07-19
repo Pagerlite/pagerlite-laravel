@@ -43,6 +43,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Embed Token
+    |--------------------------------------------------------------------------
+    |
+    | When set, the on-call calendar becomes viewable (read-only) without
+    | logging in at /{path}/embed/calendar/{token} — handy for iframes
+    | on wikis or status pages. Leave unset to disable embedding.
+    |
+    */
+
+    'embed_token' => env('PAGERLITE_EMBED_TOKEN'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Escalation
     |--------------------------------------------------------------------------
     |

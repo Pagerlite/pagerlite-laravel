@@ -6,6 +6,7 @@ namespace Pagerlite\Laravel\Http\Middleware;
 
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use Pagerlite\Laravel\Enums\IncidentStatus;
 
 final class HandleInertiaRequests extends Middleware
 {
@@ -29,6 +30,9 @@ final class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'pagerlitePath' => '/'.(is_string($path) ? trim($path, '/') : 'pagerlite'),
+            'statusStyles' => collect(IncidentStatus::cases())
+                ->mapWithKeys(fn (IncidentStatus $status): array => [$status->value => $status->classes()])
+                ->all(),
         ];
     }
 }

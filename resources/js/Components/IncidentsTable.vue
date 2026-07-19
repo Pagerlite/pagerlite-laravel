@@ -1,6 +1,7 @@
 <script setup>
-import { computed } from 'vue';
-import { router, usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import ConfirmModal from './ConfirmModal.vue';
 
 defineProps({
     incidents: { type: Array, default: () => [] },
@@ -8,21 +9,35 @@ defineProps({
 
 const page = usePage();
 const path = computed(() => page.props.pagerlitePath);
+const statusStyles = computed(() => page.props.statusStyles ?? {});
 
 const formatDate = (value) =>
     new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
-const statusStyles = {
-    open: 'bg-rose-50 text-rose-700 border-rose-100/50',
-    acknowledged: 'bg-amber-50 text-amber-700 border-amber-100/50',
-    resolved: 'bg-emerald-50 text-emerald-700 border-emerald-100/50',
+const pending = ref(null);
+
+const acknowledge = (incident) => {
+    pending.value = {
+        title: 'Acknowledge incident',
+        message: `Acknowledge “${incident.title}”? Escalation stops once someone acknowledges.`,
+        confirmLabel: 'Acknowledge',
+        run: () => router.post(`${path.value}/incidents/${incident.id}/acknowledge`, {}, { preserveScroll: true }),
+    };
 };
 
-const acknowledge = (incident) =>
-    router.post(`${path.value}/incidents/${incident.id}/acknowledge`, {}, { preserveScroll: true });
+const resolveIncident = (incident) => {
+    pending.value = {
+        title: 'Resolve incident',
+        message: `Mark “${incident.title}” as resolved?`,
+        confirmLabel: 'Resolve',
+        run: () => router.post(`${path.value}/incidents/${incident.id}/resolve`, {}, { preserveScroll: true }),
+    };
+};
 
-const resolveIncident = (incident) =>
-    router.post(`${path.value}/incidents/${incident.id}/resolve`, {}, { preserveScroll: true });
+const confirmPending = () => {
+    pending.value.run();
+    pending.value = null;
+};
 </script>
 
 <template>
@@ -43,7 +58,10 @@ const resolveIncident = (incident) =>
                 </tr>
                 <tr v-for="incident in incidents" :key="incident.id" class="hover:bg-gray-50/50 transition-colors group">
                     <td class="py-3.5 px-5">
-                        <div class="text-sm font-medium text-gray-900">{{ incident.title }}</div>
+                        <Link :href="`${path}/incidents/${incident.id}`"
+                            class="text-sm font-medium text-gray-900 hover:text-zinc-500 transition-colors">
+                            {{ incident.title }}
+                        </Link>
                         <div class="text-xs text-gray-500 mt-0.5">
                             <span v-if="incident.service">{{ incident.service }} · </span>{{ formatDate(incident.created_at) }}
                         </div>
@@ -57,7 +75,7 @@ const resolveIncident = (incident) =>
                         <button
                             v-if="incident.status === 'open'"
                             type="button"
-                            class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700 transition-colors shadow-sm"
+                            class="px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition-colors shadow-sm cursor-pointer"
                             @click="acknowledge(incident)"
                         >
                             Acknowledge
@@ -65,7 +83,7 @@ const resolveIncident = (incident) =>
                         <button
                             v-if="incident.status !== 'resolved'"
                             type="button"
-                            class="ml-2 px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-600 text-xs font-medium hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm"
+                            class="ml-2 px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-600 text-xs font-medium hover:text-gray-900 hover:border-gray-300 transition-all shadow-sm cursor-pointer"
                             @click="resolveIncident(incident)"
                         >
                             Resolve
@@ -74,5 +92,15 @@ const resolveIncident = (incident) =>
                 </tr>
             </tbody>
         </table>
+
+        <ConfirmModal
+            :show="!!pending"
+            :title="pending?.title ?? ''"
+            :message="pending?.message ?? ''"
+            :confirm-label="pending?.confirmLabel ?? 'Confirm'"
+            :danger="false"
+            @confirm="confirmPending"
+            @cancel="pending = null"
+        />
     </div>
 </template>

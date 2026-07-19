@@ -42,6 +42,9 @@ final class PagerLiteServiceProvider extends ServiceProvider
             Route::group(['middleware' => ['web', Authorize::class, HandleInertiaRequests::class]], function (): void {
                 $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
             });
+            Route::group(['middleware' => ['web', HandleInertiaRequests::class]], function (): void {
+                $this->loadRoutesFrom(__DIR__.'/../routes/embed.php');
+            });
             $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
         });
     }

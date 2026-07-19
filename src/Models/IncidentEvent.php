@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Pagerlite\Laravel\Models;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -45,6 +47,28 @@ final class IncidentEvent extends Model
     public function member(): BelongsTo
     {
         return $this->belongsTo(Member::class)->withTrashed();
+    }
+
+    /**
+     * Events that paged someone: the initial notification or an escalation.
+     *
+     * @param  Builder<$this>  $query
+     */
+    #[Scope]
+    protected function paged(Builder $query): void
+    {
+        $query->whereIn('type', [IncidentEventType::Notified, IncidentEventType::Escalated]);
+    }
+
+    /**
+     * Events where the member was paged, as the on-call or by escalation.
+     *
+     * @param  Builder<$this>  $query
+     */
+    #[Scope]
+    protected function pagedTo(Builder $query, Member $member): void
+    {
+        $query->paged()->where('member_id', $member->id);
     }
 
     /**

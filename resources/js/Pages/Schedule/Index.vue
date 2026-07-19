@@ -7,6 +7,7 @@ import interactionPlugin, { Draggable } from '@fullcalendar/interaction';
 import Layout from '../../Layout.vue';
 import ConfirmModal from '../../Components/ConfirmModal.vue';
 import Icon from '../../Components/Icon.vue';
+import { calendarDefaults, shiftRange, utcTodayStart } from '../../Support/calendar.js';
 import { initials, memberColor } from '../../Support/members.js';
 
 const props = defineProps({
@@ -31,9 +32,6 @@ onMounted(() => {
     }),
   });
 });
-
-const formatShift = (value) =>
-  new Date(value).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 const duration = (shift) => {
   const hours = Math.round((new Date(shift.ends_at) - new Date(shift.starts_at)) / 36e5);
@@ -74,29 +72,14 @@ const confirmRemove = () => {
   removing.value = null;
 };
 
-const todayStart = new Date();
-todayStart.setUTCHours(0, 0, 0, 0);
-
 const calendarOptions = computed(() => ({
+  ...calendarDefaults(props.shifts),
   plugins: [dayGridPlugin, interactionPlugin],
-  // The whole schedule runs on UTC days: every member sees the same day
-  // boundaries, and they match exactly what the server stores and validates.
-  timeZone: 'UTC',
-  // A rolling four-week grid: the first row is always the current week, so
-  // today sits at the top instead of buried mid-month.
-  initialView: 'dayGridRolling',
-  views: {
-    dayGridRolling: {
-      type: 'dayGrid',
-      duration: { weeks: 4 },
-    },
-  },
-  height: 900,
-  firstDay: 1,
   editable: true,
   droppable: true,
-  dropConstraint: { start: todayStart.toISOString() },
-  dayCellClassNames: (arg) => (arg.date < todayStart ? ['pagerlite-past'] : []),
+  // Shift bars respond to click (remove) and drag, so show a pointer.
+  eventClassNames: ['cursor-pointer'],
+  dropConstraint: { start: utcTodayStart().toISOString() },
   eventReceive: (info) => {
     const memberId = info.draggedEl.dataset.memberId;
     const start = info.event.start;
@@ -115,14 +98,6 @@ const calendarOptions = computed(() => ({
   },
   eventDrop: updateShift,
   eventResize: updateShift,
-  events: props.shifts.map((shift) => ({
-    id: shift.id,
-    title: shift.member?.name ?? '',
-    start: shift.starts_at,
-    end: shift.ends_at,
-    allDay: true,
-    backgroundColor: memberColor(shift.member_id),
-  })),
 }));
 </script>
 
@@ -192,7 +167,7 @@ const calendarOptions = computed(() => ({
             </tr>
             <tr v-for="shift in upcoming" :key="shift.id" class="hover:bg-gray-50/50 transition-colors group">
               <td class="py-3.5 px-5">
-                <div class="text-sm font-medium text-gray-900">{{ formatShift(shift.starts_at) }}</div>
+                <div class="text-sm font-medium text-gray-900">{{ shiftRange(shift) }}</div>
                 <div class="text-xs text-gray-500 mt-0.5">{{ duration(shift) }}</div>
               </td>
               <td class="py-3.5 px-5">
@@ -210,7 +185,7 @@ const calendarOptions = computed(() => ({
               </td>
               <td class="py-3.5 px-5 text-right">
                 <button type="button" title="Delete shift"
-                  class="text-gray-400 hover:text-rose-500 opacity-0 group-hover:opacity-100 transition-all"
+                  class="text-gray-400 hover:text-rose-500 opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
                   @click="removeShift(shift)">
                   <Icon name="menu-dots" class="text-lg" />
                 </button>

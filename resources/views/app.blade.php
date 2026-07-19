@@ -11,6 +11,7 @@
                 return asset('vendor/pagerlite/'.$file).(is_file($path) ? '?v='.md5_file($path) : '');
             };
         @endphp
+        <link rel="icon" type="image/svg+xml" href="{{ $pagerliteAsset('favicon.svg') }}">
         <link rel="stylesheet" href="{{ $pagerliteAsset('app.css') }}">
     </head>
     <body>
