@@ -1,6 +1,13 @@
 # PagerLite
 
-A dead-simple, self-hosted on-call and paging system for Laravel — in the spirit of Horizon and Telescope. Install the package, visit `/pagerlite`, add your team, and drag someone onto the calendar: when an incident comes in, PagerLite emails whoever is on call and escalates until somebody acknowledges. Everything lives in your own database; no data ever leaves your app.
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/pagerlite/laravel.svg?style=flat-square)](https://packagist.org/packages/pagerlite/laravel)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Pagerlite/laravel/tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/Pagerlite/laravel/actions/workflows/tests.yml)
+[![Code Style](https://img.shields.io/github/actions/workflow/status/Pagerlite/laravel/formats.yml?branch=main&label=code%20style&style=flat-square)](https://github.com/Pagerlite/laravel/actions/workflows/formats.yml)
+[![Total Downloads](https://img.shields.io/packagist/dt/pagerlite/laravel.svg?style=flat-square)](https://packagist.org/packages/pagerlite/laravel)
+[![PHP Version](https://img.shields.io/packagist/php-v/pagerlite/laravel.svg?style=flat-square)](composer.json)
+[![License](https://img.shields.io/github/license/Pagerlite/laravel.svg?style=flat-square)](LICENSE.md)
+
+A dead-simple, self-hosted on-call and paging system for Laravel — in the spirit of Horizon and Telescope. Install the package, visit `/pagerlite`, add your team, and drag someone onto the calendar: when an incident comes in, PagerLite notifies whoever is on call and escalates until somebody acknowledges. Everything lives in your own database; no data ever leaves your app.
 
 ![The PagerLite dashboard](docs/screenshot.png)
 
@@ -8,25 +15,35 @@ A dead-simple, self-hosted on-call and paging system for Laravel — in the spir
 
 - **Incident ingestion** — a single `POST` endpoint any monitoring tool can hit, plus a `PagerLite::notify()` facade for reporting incidents from your own code.
 - **On-call schedule** — a drag-and-drop, day-based calendar. Drag a member onto a day, stretch the shift across as many days as you like. One person on call at a time.
-- **Escalation chain** — if the on-call member doesn't acknowledge within the timeout, the next member in the chain is paged, and so on until someone responds.
+- **Team management** — add and remove members without losing history: removing someone frees up their shifts from today onward, and restoring them brings back only their past shifts, outside the escalation chain until you place them again.
+- **Escalation chain** — if the on-call member doesn't acknowledge within the timeout, the next member in the chain is paged, and so on until someone responds. Reorder the chain from the dashboard.
 - **Acknowledge & resolve** — straight from the dashboard (with a confirmation step), plus a full per-incident timeline: who was paged, when it escalated, who acknowledged and resolved it.
 - **Member insights** — every member has a page with their on-call history, days on call per month, and the incidents they were paged for.
 - **Embeddable calendar** — share a read-only view of the schedule via a secret link, ready to iframe into a wiki or status page.
+- **Live updates** — the dashboard, incident list, incident detail, and embedded calendar all poll in the background, so status changes and new incidents show up without a manual refresh.
 - **Email notifications** — sent through your app's existing mail configuration. No third-party services.
 
 ## Requirements
 
 - PHP 8.4+
 - Laravel 12
+- A real queue driver (`database`, `redis`, etc.) — escalation relies on delayed jobs firing on schedule, which the `sync` driver does not honor.
 
 ## Installation
 
+Require the package with Composer:
+
 ```bash
 composer require pagerlite/laravel
+```
+
+Then run the install command:
+
+```bash
 php artisan pagerlite:install
 ```
 
-The install command publishes the configuration and the pre-built dashboard assets, and offers to run the migrations (four `pagerlite_`-prefixed tables). Then:
+It publishes the configuration and the pre-built dashboard assets, and offers to run the migrations (four `pagerlite_`-prefixed tables). Then:
 
 1. Set a token in `.env` so external tools can report incidents:
 
@@ -81,9 +98,9 @@ PagerLite::notify('Nightly backup failed', 'Disk full on backup volume', 'backup
 
 ## How paging works
 
-1. An incident is recorded, and the current on-call member (from the schedule) is emailed.
+1. An incident is recorded, and the current on-call member (from the schedule) is notified.
 2. If nobody is on call, the escalation chain is paged from the top instead.
-3. If the incident isn't acknowledged within the escalation timeout (5 minutes by default), the next member of the escalation chain is emailed — skipping whoever is already on call — until the chain is exhausted.
+3. If the incident isn't acknowledged within the escalation timeout (5 minutes by default), the next member of the escalation chain is notified — skipping whoever is already on call — until the chain is exhausted.
 4. Acknowledging the incident from the dashboard stops the escalation.
 
 The schedule operates on UTC days: shifts hand over at midnight UTC, and every member sees the same calendar regardless of their timezone.
