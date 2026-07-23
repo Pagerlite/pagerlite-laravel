@@ -149,6 +149,17 @@ php artisan vendor:publish --tag=pagerlite-assets --force
 
 (or simply re-run `php artisan pagerlite:install`).
 
+## TODO
+
+- [ ] Add more notification channels
+    - [ ] SMS
+    - [ ] Discord
+    - [ ] Slack
+    - [ ] Telegram
+    - [ ] Webhook
+- [ ] Mobile app
+- [ ] Unified phone number that routes to whoever is on call
+
 ## License
 
 PagerLite is open-source software licensed under the [MIT license](LICENSE.md).
