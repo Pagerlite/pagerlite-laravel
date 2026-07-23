@@ -27,20 +27,6 @@ final class EscalateIncident implements ShouldQueue
             return;
         }
 
-        $timeout = Config::integer('pagerlite.escalation.timeout');
-
-        // The sync queue driver ignores job delays and runs this
-        // immediately, which would page the whole chain at once. Never
-        // escalate before the timeout has truly passed since the last page.
-        $pagedRecently = $this->incident->events()
-            ->paged()
-            ->where('created_at', '>', now()->subSeconds($timeout))
-            ->exists();
-
-        if ($pagedRecently) {
-            return;
-        }
-
         $member = $resolver->memberAtLevel($this->level);
 
         if (! $member instanceof Member) {
@@ -56,6 +42,7 @@ final class EscalateIncident implements ShouldQueue
             'member_id' => $member->id,
         ]);
 
-        self::dispatch($this->incident, $this->level + 1)->delay($timeout);
+        self::dispatch($this->incident, $this->level + 1)
+            ->delay(Config::integer('pagerlite.escalation.timeout'));
     }
 }

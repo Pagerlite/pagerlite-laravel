@@ -96,7 +96,7 @@ it('resolves the member of the next upcoming shift', function (): void {
         'ends_at' => $now->addHours(5),
     ]);
 
-    expect(new OnCallResolver()->next($now)?->is($bob))->toBeTrue();
+    expect(new OnCallResolver()->nextShift($now)?->member?->is($bob))->toBeTrue();
 });
 
 it('treats level zero as the scheduled on-call member', function (): void {

@@ -38,11 +38,6 @@ final class OnCallResolver
         return $this->currentShift($now)?->member;
     }
 
-    public function next(?CarbonImmutable $now = null): ?Member
-    {
-        return $this->nextShift($now)?->member;
-    }
-
     /**
      * Level 0 is whoever the schedule puts on call right now. Levels above
      * that walk the escalation chain in order, skipping the level 0 member.
