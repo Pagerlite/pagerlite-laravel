@@ -1,11 +1,11 @@
 # PagerLite
 
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/pagerlite/laravel.svg?style=flat-square)](https://packagist.org/packages/pagerlite/laravel)
-[![Tests](https://img.shields.io/github/actions/workflow/status/Pagerlite/laravel/tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/Pagerlite/laravel/actions/workflows/tests.yml)
-[![Code Style](https://img.shields.io/github/actions/workflow/status/Pagerlite/laravel/formats.yml?branch=main&label=code%20style&style=flat-square)](https://github.com/Pagerlite/laravel/actions/workflows/formats.yml)
-[![Total Downloads](https://img.shields.io/packagist/dt/pagerlite/laravel.svg?style=flat-square)](https://packagist.org/packages/pagerlite/laravel)
-[![PHP Version](https://img.shields.io/packagist/dependency-v/pagerlite/laravel/php.svg?style=flat-square)](composer.json)
-[![License](https://img.shields.io/github/license/Pagerlite/laravel.svg?style=flat-square)](LICENSE.md)
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/pagerlite/pagerlite-laravel.svg?style=flat-square)](https://packagist.org/packages/pagerlite/pagerlite-laravel)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Pagerlite/pagerlite-laravel/tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/Pagerlite/pagerlite-laravel/actions/workflows/tests.yml)
+[![Code Style](https://img.shields.io/github/actions/workflow/status/Pagerlite/pagerlite-laravel/formats.yml?branch=main&label=code%20style&style=flat-square)](https://github.com/Pagerlite/pagerlite-laravel/actions/workflows/formats.yml)
+[![Total Downloads](https://img.shields.io/packagist/dt/pagerlite/pagerlite-laravel.svg?style=flat-square)](https://packagist.org/packages/pagerlite/pagerlite-laravel)
+[![PHP Version](https://img.shields.io/packagist/dependency-v/pagerlite/pagerlite-laravel/php.svg?style=flat-square)](composer.json)
+[![License](https://img.shields.io/github/license/Pagerlite/pagerlite-laravel.svg?style=flat-square)](LICENSE.md)
 
 A dead-simple, self-hosted on-call and paging system for Laravel — in the spirit of Horizon and Telescope. Install the package, visit `/pagerlite`, add your team, and drag someone onto the calendar: when an incident comes in, PagerLite notifies whoever is on call and escalates until somebody acknowledges. Everything lives in your own database; no data ever leaves your app.
 
@@ -34,7 +34,7 @@ A dead-simple, self-hosted on-call and paging system for Laravel — in the spir
 Require the package with Composer:
 
 ```bash
-composer require pagerlite/laravel
+composer require pagerlite/pagerlite-laravel
 ```
 
 Then run the install command:

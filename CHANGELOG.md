@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Renamed the package from `pagerlite/laravel` to `pagerlite/pagerlite-laravel`. Update your `composer.json` require entry accordingly.
+
 ## [1.0.0] - 2026-07-23
 
 ### Added

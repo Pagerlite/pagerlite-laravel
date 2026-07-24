@@ -1,5 +1,5 @@
 {
-    "name": "pagerlite/laravel",
+    "name": "pagerlite/pagerlite-laravel",
     "description": "A dead-simple, self-hosted on-call and paging system for Laravel.",
     "keywords": [
         "php",
@@ -14,10 +14,10 @@
             "email": "rashidlaasri@gmail.com"
         }
     ],
-    "homepage": "https://github.com/Pagerlite/laravel",
+    "homepage": "https://github.com/Pagerlite/pagerlite-laravel",
     "support": {
-        "issues": "https://github.com/Pagerlite/laravel/issues",
-        "source": "https://github.com/Pagerlite/laravel"
+        "issues": "https://github.com/Pagerlite/pagerlite-laravel/issues",
+        "source": "https://github.com/Pagerlite/pagerlite-laravel"
     },
     "require": {
         "php": "^8.4.0",
